@@ -1,0 +1,135 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RuangPulih</title>
+<style>
+body{font-family:Arial,sans-serif;background:#edf7f3;color:#25463e;margin:0;padding:20px}
+main{max-width:650px;margin:auto;background:white;padding:25px;border-radius:20px}
+h1{color:#27816d}
+button{padding:13px;border:0;border-radius:10px;background:#27816d;color:white;cursor:pointer;margin:5px 0}
+.option{display:block;width:100%;text-align:left;background:#edf5f1;color:#25463e;border:1px solid #cbded5}
+.option:hover{background:#d8eee4}
+#hasil{background:#e5f5ed;padding:18px;border-radius:12px;margin-top:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>🌿 RuangPulih</h1>
+<p>Kenali Emosimu, Temukan Ketenangan.</p>
+<p>Latihan mengenali emosi dan memilih respons yang sehat.</p>
+
+<div id="awal">
+<h2>Siap mengenali emosimu?</h2>
+<p>Jawablah 5 situasi berikut. Tidak ada penilaian terhadap dirimu sebagai pribadi.</p>
+<button onclick="mulai()">Mulai Tes</button>
+</div>
+
+<div id="tes" hidden>
+<p id="nomor"></p>
+<h3 id="pertanyaan"></h3>
+<div id="pilihan"></div>
+<button onclick="lanjut()">Lanjut</button>
+</div>
+
+<div id="hasil" hidden></div>
+</main>
+
+<script>
+const soal=[
+{
+q:"Teman mengkritik tugasmu di depan kelas. Kamu merasa marah. Apa yang kamu lakukan?",
+a:["Membalas dengan kata-kata kasar.","Diam tetapi menyimpan kemarahan.","Menenangkan diri lalu menjelaskan perasaanmu."],
+s:[0,1,3],
+sol:["Balasan kasar dapat memperbesar konflik. Cobalah berhenti sejenak sebelum merespons.","Menyimpan kemarahan dapat membuat masalah berlanjut. Bicarakan saat sudah tenang.","Bagus! Menenangkan diri dan berbicara dengan baik membantu menyelesaikan konflik."]
+},
+{
+q:"Kamu mendapat nilai yang lebih rendah dari harapanmu. Apa responsmu?",
+a:["Menyalahkan diri dan berhenti mencoba.","Marah kepada orang lain.","Menerima kekecewaan dan mencari hal yang bisa diperbaiki."],
+s:[0,1,3],
+sol:["Nilai bukan penentu kemampuanmu. Cobalah mencari dukungan dan langkah belajar berikutnya.","Melampiaskan kemarahan dapat menyakiti orang lain. Ambil jeda terlebih dahulu.","Bagus! Kamu mengakui perasaan dan berfokus pada langkah perbaikan."]
+},
+{
+q:"Kamu merasa cemas sebelum presentasi. Apa yang dapat membantu?",
+a:["Menghindari presentasi tanpa memberi kabar.","Membandingkan diri dengan teman.","Berlatih, mengatur napas perlahan, dan membagi tugas menjadi langkah kecil."],
+s:[0,1,3],
+sol:["Menghindar mungkin membuat kecemasan berlanjut. Cobalah meminta bantuan guru.","Membandingkan diri dapat menambah tekanan. Fokuslah pada persiapanmu sendiri.","Bagus! Persiapan dan latihan menenangkan diri dapat membantu."]
+},
+{
+q:"Teman salah memahami perkataanmu. Apa yang sebaiknya dilakukan?",
+a:["Membalas dengan sindiran.","Memaksakan bahwa kamu selalu benar.","Menjelaskan maksud dengan tenang dan mendengarkan."],
+s:[0,1,3],
+sol:["Sindiran dapat memperburuk kesalahpahaman. Cobalah berbicara langsung dengan sopan.","Mendengarkan sudut pandang lain membantu menemukan solusi.","Bagus! Komunikasi dua arah membantu menyelesaikan masalah."]
+},
+{
+q:"Kamu melihat teman diejek berulang kali. Apa yang kamu lakukan?",
+a:["Ikut mengejek agar diterima kelompok.","Merekam dan menyebarkan kejadian.","Mendukung teman dan meminta bantuan orang dewasa tepercaya."],
+s:[0,0,3],
+sol:["Ikut mengejek dapat menambah luka. Pilih untuk tidak ikut dan cari bantuan.","Menyebarkan rekaman dapat memperluas dampak perundungan. Jangan sebarkan.","Bagus! Mendukung teman dan mencari bantuan merupakan langkah yang aman."]
+}
+];
+
+let index=0,skor=0,pilihan=null;
+
+function mulai(){
+ document.getElementById("awal").hidden=true;
+ document.getElementById("tes").hidden=false;
+ tampil();
+}
+
+function tampil(){
+ pilihan=null;
+ document.getElementById("nomor").textContent="Pertanyaan "+(index+1)+" dari "+soal.length;
+ document.getElementById("pertanyaan").textContent=soal[index].q;
+ const area=document.getElementById("pilihan");
+ area.innerHTML="";
+ soal[index].a.forEach((teks,i)=>{
+  const b=document.createElement("button");
+  b.className="option";
+  b.textContent=String.fromCharCode(65+i)+". "+teks;
+  b.onclick=()=>{
+   pilihan=i;
+   [...area.children].forEach(x=>x.style.border="1px solid #cbded5");
+   b.style.border="2px solid #27816d";
+  };
+  area.appendChild(b);
+ });
+}
+
+function lanjut(){
+ if(pilihan===null){
+  alert("Silakan pilih jawaban terlebih dahulu.");
+  return;
+ }
+ skor+=soal[index].s[pilihan];
+ if(index<soal.length-1){
+  index++;
+  tampil();
+ }else{
+  selesai();
+ }
+}
+
+function selesai(){
+ document.getElementById("tes").hidden=true;
+ const hasil=document.getElementById("hasil");
+ hasil.hidden=false;
+ let kategori,solusi;
+ if(skor<=5){
+  kategori="Mulai Mengenali Emosi";
+  solusi="Latih mengenali perasaan, mengambil jeda, dan berbicara dengan orang tepercaya.";
+ }else if(skor<=10){
+  kategori="Sedang Berkembang";
+  solusi="Cobalah latihan pernapasan, komunikasi asertif, dan menyelesaikan masalah secara bertahap.";
+ }else{
+  kategori="Strategi Positif";
+  solusi="Kamu banyak memilih respons konstruktif. Terus latih empati dan kemampuan mencari bantuan.";
+ }
+ hasil.innerHTML="<h2>Hasil Tes RuangPulih</h2><h1>"+skor+" / 15</h1><h3>"+kategori+"</h3><p>"+solusi+"</p><p>Skor ini hanya menggambarkan pilihanmu dalam latihan, bukan diagnosis atau penilaian tetap tentang dirimu.</p><button onclick='location.reload()'>Ulangi Tes</button>";
+}
+</script>
+</body>
+  </html>
+  
